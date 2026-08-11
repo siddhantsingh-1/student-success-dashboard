@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Success &amp; Retention Dashboard</title>
+  <meta name="description" content="Synthetic demonstration dashboard for academic support and retention analytics." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to dashboard content</a>
+
+  <!-- ============================= HEADER ============================= -->
+  <header class="app-header">
+    <div class="disclaimer-bar" role="note">
+      <span class="disclaimer-icon" aria-hidden="true">&#9432;</span>
+      <span>
+        <strong>Synthetic demonstration data.</strong>
+        Every record on this page is randomly generated. No real student, applicant, or institutional records
+        are used or represented anywhere in this dashboard.
+      </span>
+    </div>
+    <div class="header-main">
+      <div class="header-title-block">
+        <h1>Student Success &amp; Retention Dashboard</h1>
+        <p class="header-subtitle">Academic Support &amp; Student Success Office &mdash; cohort analytics</p>
+      </div>
+      <div class="header-meta" id="header-meta">
+        <!-- filled by app.js: record count, term range -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================== FILTER BAR ============================ -->
+  <section class="filter-bar" aria-label="Dashboard filters">
+    <div class="filter-group">
+      <label class="filter-label" for="term-select">Data through term</label>
+      <select id="term-select" class="control-select"></select>
+    </div>
+
+    <div class="filter-group">
+      <span class="filter-label" id="program-filter-label">Program area</span>
+      <div class="pill-group" id="program-pill-group" role="group" aria-labelledby="program-filter-label"></div>
+    </div>
+
+    <div class="filter-group filter-group--toggle">
+      <label class="switch-label" for="firstgen-toggle">
+        <span class="switch">
+          <input type="checkbox" id="firstgen-toggle" />
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </span>
+        First-generation students only
+      </label>
+    </div>
+
+    <div class="filter-spacer"></div>
+
+    <button id="csv-download" class="btn btn--secondary" type="button">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 1.5v9M8 10.5 4.5 7M8 10.5 11.5 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 12.5v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      Download filtered data (CSV)
+    </button>
+
+    <button id="table-view-toggle" class="btn btn--secondary" type="button"
+      aria-expanded="false" aria-controls="data-table-section">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M1.5 6.5h13M5.5 2.5v11" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+      View data as table
+    </button>
+  </section>
+
+  <!-- Active filter chips -->
+  <div class="chip-row" id="chip-row" aria-live="polite">
+    <span class="chip-row-label" id="chip-row-label" hidden>Active filters:</span>
+    <div class="chip-list" id="chip-list"></div>
+    <button id="clear-filters" class="chip-clear" type="button" hidden>Clear all</button>
+  </div>
+
+  <!-- ============================== MAIN =============================== -->
+  <main id="main-content">
+
+    <!-- KPI row -->
+    <section class="kpi-row" aria-label="Key performance indicators">
+      <article class="kpi-card" id="kpi-total-students">
+        <h3 class="kpi-label">Total students served</h3>
+        <div class="kpi-value-row">
+          <span class="kpi-value">&ndash;</span>
+          <span class="kpi-delta"></span>
+        </div>
+        <p class="kpi-footnote">Distinct students active in the selected term</p>
+      </article>
+
+      <article class="kpi-card" id="kpi-retention-rate">
+        <h3 class="kpi-label">Term-over-term retention</h3>
+        <div class="kpi-value-row">
+          <span class="kpi-value">&ndash;</span>
+          <span class="kpi-delta"></span>
+        </div>
+        <p class="kpi-footnote">Share retained into the following term</p>
+      </article>
+
+      <article class="kpi-card" id="kpi-avg-gpa">
+        <h3 class="kpi-label">Average term GPA</h3>
+        <div class="kpi-value-row">
+          <span class="kpi-value">&ndash;</span>
+          <span class="kpi-delta"></span>
+        </div>
+        <p class="kpi-footnote">Mean GPA across selected students</p>
+      </article>
+
+      <article class="kpi-card" id="kpi-advising-util">
+        <h3 class="kpi-label">Advising utilization</h3>
+        <div class="kpi-value-row">
+          <span class="kpi-value">&ndash;</span>
+          <span class="kpi-delta"></span>
+        </div>
+        <p class="kpi-footnote">Students with &ge;1 advising appointment</p>
+      </article>
+    </section>
+
+    <!-- Insights panel: plain-English findings computed live from the
+         filtered data (see app.js computeInsights) -- never hardcoded. -->
+    <section class="insights-panel" aria-label="Automated insights">
+      <h2>Insights</h2>
+      <p class="chart-subtitle">Computed from the currently filtered student-terms, recalculated on every filter change</p>
+      <ul id="insights-list" class="insights-list" aria-live="polite"></ul>
+    </section>
+
+    <!-- Accessible table view: same filtered records as the charts above,
+         toggled via the "View data as table" control in the filter bar. -->
+    <section id="data-table-section" class="data-table-section" aria-label="Filtered data table" hidden>
+      <div id="data-table-mount"></div>
+    </section>
+
+    <!-- Chart grid -->
+    <section class="chart-grid" aria-label="Analytics charts">
+
+      <article class="chart-card" id="card-cohort-trend">
+        <header class="chart-card-header">
+          <div>
+            <h2>Retention rate by entry cohort</h2>
+            <p class="chart-subtitle">Each line is one entering class, tracked across the terms it has been observed</p>
+          </div>
+          <div class="chart-legend" id="legend-cohort-trend"></div>
+        </header>
+        <div class="chart-body" id="chart-cohort-trend"></div>
+      </article>
+
+      <article class="chart-card" id="card-advising-scatter">
+        <header class="chart-card-header">
+          <div>
+            <h2>Advising appointments vs. retention</h2>
+            <p class="chart-subtitle">Student-terms binned by advising appointments attended, with fitted trend</p>
+          </div>
+          <div class="stat-pill" id="correlation-readout">r = &ndash;</div>
+        </header>
+        <div class="chart-body" id="chart-advising-scatter"></div>
+      </article>
+
+      <article class="chart-card" id="card-program-bar">
+        <header class="chart-card-header">
+          <div>
+            <h2>Outcomes by program area</h2>
+            <p class="chart-subtitle">Click a bar to filter the dashboard to that program &middot; click the axis title to sort</p>
+          </div>
+          <div class="chart-legend" id="legend-program-bar"></div>
+        </header>
+        <div class="chart-body" id="chart-program-bar"></div>
+      </article>
+
+      <article class="chart-card" id="card-funnel">
+        <header class="chart-card-header">
+          <div>
+            <h2>Intervention pipeline</h2>
+            <p class="chart-subtitle">Of student-terms with a midterm alert: outreach &rarr; appointment &rarr; retention</p>
+          </div>
+        </header>
+        <div class="chart-body" id="chart-funnel"></div>
+      </article>
+
+    </section>
+  </main>
+
+  <!-- ============================= FOOTER =============================== -->
+  <footer class="app-footer">
+    <div class="disclaimer-bar disclaimer-bar--footer" role="note">
+      <span class="disclaimer-icon" aria-hidden="true">&#9432;</span>
+      <span>
+        All figures above are computed from a synthetically generated dataset (see
+        <code>data/generate_data.py</code>). This dashboard does not contain, display, or infer any information
+        about real students. It exists for design and demonstration purposes only.
+      </span>
+    </div>
+    <p class="footer-fineprint" id="footer-fineprint"></p>
+  </footer>
+
+  <!-- Tooltip host, shared across charts -->
+  <div id="tooltip" class="viz-tooltip" role="tooltip" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
